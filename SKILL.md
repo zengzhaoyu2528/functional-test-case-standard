@@ -1,206 +1,108 @@
 ---
-name: functional-test-case-standard
-description: Generate and evaluate functional test cases following standardized quality dimensions. Use when creating test cases, reviewing test case documents, analyzing test case quality, scoring test cases, or when the user mentions test case templates, test case evaluation, test case standards, or test case quality assessment. Supports Markdown and XMind mindmap output formats with version management.
+name: functional-test-case-design
+description: Generate and evaluate functional test cases following standardized quality dimensions. Use when creating test cases, reviewing test case documents, analyzing test case quality, scoring test cases, or when the user mentions test case templates, test case evaluation, test case standards, or test case quality assessment. Outputs Markdown documents and XMind-importable outlines with timestamp-based version management.
 ---
 
-# Functional Test Case Standard
+# Functional Test Case Design
 
 ## Overview
 
 This skill provides standardized guidelines for writing high-quality functional test cases and an 8-dimension evaluation framework for assessing test case quality.
 
 **Core Features**:
-- ✅ Standardized test case design with 15+ design methods
-- ✅ 8-dimension quality evaluation framework with scoring
-- ✅ Deep requirement analysis using 5 analysis methods
-- ✅ Dual output formats: Markdown (default) and XMind mindmap
-- ✅ Two export modes: Review dimension and Execution dimension
-- ✅ Timestamp-based version management for traceability
+- Standardized test case design with 15+ design methods
+- 8-dimension quality evaluation framework with scoring
+- Deep requirement analysis using 5 analysis methods
+- Dual output modes: Markdown document (default) and XMind-importable outline
+- Two export dimensions: Review dimension and Execution dimension
+- Timestamp-based version management for traceability
 
 ## Requirement Analysis Methodology
 
-Before designing test cases, perform deep requirement analysis using these 5 methods to extract all test details:
+Before designing test cases, analyze the requirement to extract all test details. Apply the 5 methods proportionally to the requirement size: use all of them for complex or large requirements; for small features, at minimum apply Sentence-by-Sentence Analysis plus boundary consideration.
 
-### 1. Sentence-by-Sentence Analysis Method
-Analyze each sentence in the requirement document to identify:
-- **Condition words**: if, when, unless, only if, etc.
-- **Action words**: click, input, select, submit, delete, etc.
-- **State words**: display, hide, enable, disable, active, inactive, etc.
-- **Data words**: create, read, update, delete, calculate, validate, etc.
+| # | Method | What it extracts |
+|---|--------|------------------|
+| 1 | Sentence-by-Sentence Analysis | Condition / action / state / data words in each sentence -> verification items |
+| 2 | Business Process Analysis | Process nodes, decision branches, exception exits, parallel flows -> test scenarios |
+| 3 | Data Flow Analysis | Data acquisition / processing / storage / display points -> verification items |
+| 4 | State Transition Analysis | States, transition conditions, valid / invalid / self transitions -> test cases |
+| 5 | User Scenario Analysis | Role x normal / exception / extreme scenario combinations -> test cases |
 
-**Output**: Each identified element becomes a verification item.
-
-**Example**:
-- Requirement: "When user clicks Submit button, if all required fields are filled, display success message and redirect to order list."
-- Extracted verifications:
-  - Condition: all required fields filled → test with valid/invalid combinations
-  - Action: click Submit button → verify button is clickable and responsive
-  - State: display success message → verify exact message text
-  - Data: redirect to order list → verify correct page navigation
-
-### 2. Business Process Analysis Method
-Identify the complete business flow from start to end:
-- **Process nodes**: Each step in the workflow
-- **Decision branches**: All if-else or switch conditions
-- **Exception exits**: Error handling, timeout, cancel, rollback
-- **Parallel flows**: Concurrent processes or independent branches
-
-**Output**: Each node and branch becomes a test scenario.
-
-**Example** (Order Flow):
-- Node 1: Create order → test with valid/invalid products
-- Node 2: Payment → test successful payment, payment failure, timeout
-- Node 3: Ship → test shipping with/without inventory
-- Branch: Payment failure → test retry, cancel, refund flows
-
-### 3. Data Flow Analysis Method
-Trace data through its complete lifecycle:
-- **Data acquisition**: Where does data come from? (user input, API, database, third-party)
-- **Data processing**: How is data transformed? (calculation, validation, formatting)
-- **Data storage**: Where is data saved? (database, cache, file, session)
-- **Data display**: How is data presented? (UI, report, export, notification)
-
-**Output**: Each data transformation point becomes a verification item.
-
-**Example** (User Registration):
-- Acquisition: user enters username, email, password
-- Processing: validate format, encrypt password, check uniqueness
-- Storage: insert into users table, send to CRM system
-- Display: show success message, send confirmation email
-
-### 4. State Transition Analysis Method
-Model the system as a finite state machine:
-- **Identify all states**: Draft, Pending, Approved, Rejected, Completed, Cancelled, etc.
-- **Identify transition conditions**: What triggers state changes?
-- **Identify valid transitions**: Allowed state changes
-- **Identify invalid transitions**: Disallowed state changes (should show error)
-- **Identify self-transitions**: Staying in the same state after action
-
-**Output**: Each valid and invalid transition becomes a test case.
-
-**Example** (Order Status):
-- Valid: Draft → Pending (submit), Pending → Approved (approve), Approved → Shipped (ship)
-- Invalid: Draft → Shipped (skip states), Shipped → Pending (reverse), Rejected → Approved (without revision)
-
-### 5. User Scenario Analysis Method
-Analyze from different user perspectives:
-- **Different roles**: Admin, Manager, Regular User, Guest, etc.
-- **Normal scenarios**: Happy path, typical usage
-- **Exception scenarios**: Error handling, edge cases, abnormal conditions
-- **Extreme scenarios**: High concurrency, large data volume, network failure, system timeout
-
-**Output**: Each role-scenario combination becomes a test case.
-
-**Example** (File Upload):
-- Admin + Normal: upload valid file within size limit
-- User + Exception: upload oversized file, wrong format
-- Guest + Extreme: upload during network timeout, concurrent uploads
+For the full methodology (word classes, modeling steps, worked examples), see [reference.md](reference.md) sections: Requirement Analysis Methodology, Deep Requirement Analysis Examples.
 
 ### Requirement Analysis Workflow
 
 1. **Read requirement document** thoroughly (do not skip any section)
-2. **Apply all 5 analysis methods** to extract test details
+2. **Apply the analysis methods** (all 5 for complex requirements; a scaled subset for small features)
 3. **Organize results** into:
    - Functional module inventory
    - Business rule inventory
    - Exception scenario inventory
    - Test data inventory
-4. **Map to test cases** using design methods from Test Design Methodology section
+4. **Map to test cases** using design methods from the Test Design Methodology section
 
 ## Output Format Selection
-
-This skill supports two output formats with user-selectable options:
 
 ### Format Mode
 
 | Format | Trigger | Description |
 |--------|---------|-------------|
-| **Markdown** (default) | User does not specify format | Generate standard Markdown test case document |
-| **XMind Mindmap** | User explicitly requests "mindmap format", "XMind format", or "both md and xmind" | Additionally generate XMind mindmap file for visual review |
+| **Markdown** (default) | User does not specify format | Generate a standard Markdown test case document |
+| **XMind-Importable Outline** | User explicitly requests "mindmap format", "XMind format", or "both md and xmind" | Additionally generate a Markdown outline structured for XMind's Markdown import, for visual review |
+
+This skill does not produce binary `.xmind` files. When XMind output is requested, generate the outline file and tell the user to load it via XMind's Markdown import feature.
 
 ### Export Dimension
 
 | Dimension | Use Case | Structure | When to Use |
 |-----------|----------|-----------|-------------|
-| **Review Dimension** (default) | Quality evaluation, peer review, requirement coverage analysis | Organized by: Module → Feature → Test Point → Verification Items (focus on completeness and coverage) | When stakeholders need to review test case coverage, during requirement review meetings, for quality audits |
-| **Execution Dimension** | Test execution, automation, step-by-step testing | Organized by: Module → Test Case → Steps → Expected Results (focus on executability and traceability) | When testers execute test cases, for automation script generation, during test execution phase |
+| **Review Dimension** (default) | Quality evaluation, peer review, requirement coverage analysis | Organized by: Module -> Feature -> Test Point -> Verification Items (focus on completeness and coverage) | When stakeholders need to review test case coverage, during requirement review meetings, for quality audits |
+| **Execution Dimension** | Test execution, automation, step-by-step testing | Organized by: Module -> Test Case -> Steps -> Expected Results (focus on executability and traceability) | When testers execute test cases, for automation script generation, during test execution phase |
 
 ### User Selection Guide
 
-**Ask user before generation**:
-1. "Which output format do you prefer? (Markdown only / Markdown + XMind mindmap)"
+Defaults: **Markdown format** with **Review dimension**. Proceed directly with these defaults; do not ask the user first. Only ask when the user's request is ambiguous or conflicts with the defaults, with at most two questions:
+
+1. "Which output format do you prefer? (Markdown only / Markdown + XMind-importable outline)"
 2. "Which export dimension? (Review dimension for coverage analysis / Execution dimension for test execution)"
 
-**Default behavior**: If user does not specify, generate Markdown format with Review dimension.
-
-### XMind Mindmap Structure
-
-**Review Dimension Structure**:
-```
-Product Requirement Name
-├── I. Module Name
-│   ├── 1.1 Sub-feature Name
-│   │   ├── 1.1.1 Function Point
-│   │   │   ├── Test Point: Condition Verification
-│   │   │   │   ├── [ ] Verification Item 1
-│   │   │   │   ├── [ ] Verification Item 2
-│   │   │   │   └── [ ] Verification Item 3
-│   │   │   └── Test Point: Business Rule Verification
-│   │   │       ├── [ ] Verification Item 1
-│   │   │       └── [ ] Verification Item 2
-```
-
-**Execution Dimension Structure**:
-```
-Product Requirement Name
-├── I. Module Name
-│   ├── 1.1 Sub-feature Name
-│   │   ├── TC-001: [Module][Platform] Feature - Condition - Validation
-│   │   │   ├── Precondition: ...
-│   │   │   ├── Steps
-│   │   │   │   ├── 1. ...
-│   │   │   │   ├── 2. ...
-│   │   │   │   └── 3. ...
-│   │   │   ├── Expected Result
-│   │   │   │   ├── 1. ...
-│   │   │   │   ├── 2. ...
-│   │   │   │   └── 3. ...
-│   │   │   └── Priority: P0/P1/P2
-```
+For the outline structure of both dimensions, see [reference.md](reference.md) section: XMind Format Specification.
 
 ## Version Management
-
-### Timestamp-Based Versioning
 
 Every test case generation creates a versioned file to enable traceability and historical comparison.
 
 **File Naming Convention**:
+
 ```
-{requirement-name}-v{MMdd_HHmmss}.md
-{requirement-name}-v{MMdd_HHmmss}.xmind
+{requirement-name}-v{yyyyMMdd_HHmmss}.md
+{requirement-name}-v{yyyyMMdd_HHmmss}-xmind-outline.md   (only when the outline is requested)
 ```
 
 **Timestamp Format**:
-- Format: `MMdd_HHmmss` (MonthDay_HourMinuteSecond)
-- Example: `0318_143052` means March 18, 14:30:52
+- Format: `yyyyMMdd_HHmmss` (YearMonthDay_HourMinuteSecond). The year is included so versions sort correctly across year boundaries.
+- Example: `20260318_143052` means March 18, 2026, 14:30:52
 
 **Example**:
 - Requirement: "User Registration Enhancement"
 - Generated files:
-  - `user-registration-enhancement-v0318_143052.md`
-  - `user-registration-enhancement-v0318_143052.xmind` (if XMind requested)
+  - `user-registration-enhancement-v20260318_143052.md`
+  - `user-registration-enhancement-v20260318_143052-xmind-outline.md` (only when the outline is requested)
 
 **Version Management Benefits**:
-- ✅ All historical versions are preserved
-- ✅ Easy comparison between different generations
-- ✅ Trace test case evolution over time
-- ✅ Support rollback to previous versions if needed
+- All historical versions are preserved
+- Easy comparison between different generations
+- Trace test case evolution over time
+- Support rollback to previous versions if needed
 
 **Version Comparison**:
-When user requests comparison between versions:
+When the user requests comparison between versions:
 1. List all available versions with timestamps
 2. Show differences in: test case count, coverage changes, priority adjustments
 3. Highlight added/modified/removed test cases
+
+For directory layout, helper scripts, and Git integration, see [reference.md](reference.md) section: Version Management.
 
 ## Design Principles
 
@@ -250,20 +152,7 @@ Default adoption: **Level 2 granularity**.
 | **Level 2 (Default)** | Groups and merges multiple Level-1 points of the same type or related functional points into a small category. | Integrates similar points for systematic organization; easier management and maintenance. | **Default choice** for functional test cases. Balances coverage and maintainability. |
 | **Level 3** | Further integrates Level-2 cases of the same type or business relation into a large category. | Broader business scenario focus; higher-level test perspective; lower maintenance cost. | When a high-level overview of module coverage is needed. |
 
-### Level 2 Granularity Example
-
-**Requirement**: Username restriction: length 6-20, lowercase English letters and digits only.
-
-**Level 2 case**:
-- **Name**: [User Management][WEB] User Registration - Username Length Validation
-- **Steps**:
-  1. Enter username with length below 6 characters
-  2. Enter username with length above 20 characters
-- **Expected Results**:
-  1. Display error: "Username must be between 6-20 characters"
-  2. Display error: "Username must be between 6-20 characters"
-
-For detailed granularity examples, see [reference.md](reference.md).
+For detailed granularity examples and the selection guide, see [reference.md](reference.md) section: Granularity Examples.
 
 ## Naming Convention
 
@@ -283,7 +172,7 @@ For detailed granularity examples, see [reference.md](reference.md).
 **Examples**:
 - `[Feedback][APP] Feedback Creation - Content - Length Validation`
 - `[Promotion][WEB] Red Packet Campaign - Manual Stop - Impact Validation`
-- `[OOH Management][WEB] OOH File Import - Template - Sales Region3 Required Field`
+- `[OOH Management][WEB] OOH File Import - Template - Sales Region Required Field`
 
 ## Case ID
 
@@ -292,6 +181,7 @@ For detailed granularity examples, see [reference.md](reference.md).
 - Example: `user_reg_001`, `order_create_014`, `product_import_005`
 - Must be unique within the project
 - Should reflect module hierarchy for easy location
+- Data-driven sub-cases append a lowercase letter suffix to the base ID: `calc_discount_001a`, `calc_discount_001b`
 
 ## Required Fields
 
@@ -382,7 +272,7 @@ Design methods are categorized into 5 groups. Select methods based on the functi
 - Be specific to button names, menu paths, field names.
 - Input data must specify exact values.
 - For Level 2 granularity: each step tests one boundary/condition within the same functional item.
-- Keep 2-5 steps per case; split if exceeding 7 steps.
+- Keep 2-5 steps per case; if a case exceeds 5 steps, evaluate whether to split it.
 
 ### Expected Result
 - Must be specific, observable, and verifiable.
@@ -397,6 +287,7 @@ Design methods are categorized into 5 groups. Select methods based on the functi
 - **P1 / Medium**: Important features, frequently used functions
 - **P2 / Low**: General features, secondary functions, edge scenarios
 - Never assign all cases to a single priority level
+- Alias mapping: legacy labels `High` / `Medium` / `Low` map to `P0` / `P1` / `P2`; new output always uses P0/P1/P2
 
 ## Test Data Strategy
 
@@ -435,7 +326,7 @@ Create -> Review -> Maintain -> Archive
 | Stage | Key Activities | Decision Criteria |
 |-------|---------------|-------------------|
 | **Create** | Write case following standard; self-review before submission | Completeness of fields, design rationale clear |
-| **Review** | Peer review or group review; focus on coverage gaps and design clarity | Coverage ≥ 90% of requirements; no empty fields; steps clear and specific |
+| **Review** | Peer review or group review; focus on coverage gaps and design clarity | Coverage ≥ 95% of requirements; no empty fields; steps clear and specific |
 | **Maintain** | Update case when requirements change; add cases for new defects | Review within 1 sprint of requirement change |
 | **Archive** | Archive obsolete cases; do not delete (for audit trace) | Case no longer applicable for 2+ versions |
 
@@ -449,79 +340,36 @@ Create -> Review -> Maintain -> Archive
 
 Use consistent terminology across the team:
 
-| Preferred | Alternatives to Avoid |
-|-----------|----------------------|
-| Create | Add, New, Insert |
-| Query | Filter, Search |
-| Edit | Modify, Update |
-| Delete | Remove, Clear |
-| Submit | Save, Confirm |
-| Import | Upload (file scenarios only) |
-| Export | Download (file scenarios only) |
+| Preferred | Chinese | Alternatives to Avoid |
+|-----------|---------|----------------------|
+| Create | 新建 | Add, New, Insert |
+| Query | 查询 | Filter, Search |
+| Edit | 编辑 | Modify, Update |
+| Delete | 删除 | Remove, Clear |
+| Submit | 提交 | Save, Confirm |
+| Import | 导入 | Upload (file scenarios only) |
+| Export | 导出 | Download (file scenarios only) |
 
 ## 8-Dimension Quality Evaluation Framework
 
-Evaluate each test case author across these 8 dimensions (0-10 scale):
+Evaluate test case quality across these 8 dimensions (0-10 scale). The detailed scoring rubrics, quantitative metrics, and anti-patterns live in [reference.md](reference.md) section: Detailed Scoring Rubrics — that is the single source of truth for score bands. Do not score from memory of an older rubric.
 
-### 1. Naming Convention
-- 9-10: >90% follow [Module][Platform] Feature - Condition - Validation Point format
-- 7-8: 60-90% follow format, some inconsistency
-- 5-6: 30-60% follow format, mixed styles
-- 3-4: <30% follow format, mostly free-form
-- 0-2: No format consistency, names unclear
-
-### 2. Structural Integrity
-- 9-10: All cases have steps + expected result with substance; preconditions filled when needed
-- 7-8: >80% complete, minor omissions
-- 5-6: 50-80% complete, noticeable gaps
-- 3-4: <50% complete, many empty fields
-- 0-2: Mostly template shells without content
-
-### 3. Step Executability
-- 9-10: Steps specific to buttons/fields/menus, directly executable by anyone
-- 7-8: Mostly specific, some vague descriptions
-- 5-6: Mix of specific and vague steps
-- 3-4: Mostly vague, hard to execute consistently
-- 0-2: Steps are empty or meaningless
-
-### 4. Expected Result Verifiability
-- 9-10: Each step has specific, quantifiable, observable expected result
-- 7-8: Most have substance, some are vague
-- 5-6: About half are specific, half vague or empty
-- 3-4: Mostly vague like "display correctly"
-- 0-2: Expected results empty or missing
-
-### 5. Test Design Method Diversity
-- 9-10: Uses 4+ methods from the 5 categories above
-- 7-8: Uses 3 methods with good coverage
-- 5-6: Uses 2 methods
-- 3-4: Uses 1 method primarily
-- 0-2: No discernible design method
-
-### 6. Positive/Negative Coverage
-- 9-10: Balanced ratio (1:1 to 3:1), good exception coverage
-- 7-8: Ratio 3:1 to 5:1, some exception coverage
-- 5-6: Ratio 5:1 to 10:1, limited exceptions
-- 3-4: Mostly positive cases, rare negatives
-- 0-2: Almost exclusively positive cases
-
-### 7. Priority Rationality
-- 9-10: Well-distributed across P0/P1/P2 or High/Medium/Low
-- 7-8: Mostly reasonable, minor imbalances
-- 5-6: Noticeable imbalance (e.g., 70%+ in one level)
-- 3-4: Severe imbalance (e.g., 90%+ in one level)
-- 0-2: All cases same priority, no differentiation
-
-### 8. Test Data Specificity
-- 9-10: >50% cases include specific input values
-- 7-8: 30-50% include specific values
-- 5-6: 10-30% include specific values
-- 3-4: <10% include specific values
-- 0-2: No specific test data, all vague descriptions
+| # | Dimension | What it measures |
+|---|-----------|------------------|
+| 1 | Naming Convention | Share of cases following [Module][Platform] Feature - Condition - Validation Point |
+| 2 | Structural Integrity | Substantive steps and expected results; preconditions filled when needed |
+| 3 | Step Executability | Steps specific to buttons/fields/menus, directly executable by anyone |
+| 4 | Expected Result Verifiability | Specific, observable, independently judgeable expected results |
+| 5 | Test Design Method Diversity | Number of distinct design methods consciously applied |
+| 6 | Positive/Negative Coverage | Balance of positive and negative cases (ideal ratio 2:1 to 4:1) |
+| 7 | Priority Rationality | Differentiated, business-aligned P0/P1/P2 distribution |
+| 8 | Test Data Specificity | Share of cases with concrete input values |
 
 ## Scoring Formula
 
-**Composite Score** = round(average of 8 dimensions, 1)
+**Composite Score** = round(unweighted average of 8 dimensions, 1)
+
+Teams may apply custom weights for their context; any weights used must be documented in the evaluation report.
 
 **Grade Mapping**:
 - 8.0-10.0: Excellent (Benchmark)
@@ -533,24 +381,24 @@ Evaluate each test case author across these 8 dimensions (0-10 scale):
 
 When generating test cases from requirements:
 
-1. **Ask User Preferences**:
-   - Output format: Markdown or Markdown + XMind?
-   - Export dimension: Review or Execution?
-   
+1. **Determine Preferences**:
+   - Defaults: Markdown format, Review dimension. Proceed directly without asking.
+   - Only ask when the user's request is ambiguous or conflicts with the defaults.
+
 2. **Perform Requirement Analysis**:
-   - Apply all 5 analysis methods (Sentence-by-Sentence, Business Process, Data Flow, State Transition, User Scenario)
+   - Complex or large requirements: apply all 5 analysis methods. Small features: at least Sentence-by-Sentence Analysis plus boundary consideration.
    - Extract: functional modules, business rules, exception scenarios, test data
-   
+
 3. **Design Test Cases**:
    - Select appropriate design methods from Test Design Methodology section
    - Follow Level 2 granularity by default
    - Apply naming convention and field rules
-   
+
 4. **Generate Output Files**:
-   - Create timestamp-based filename: `{name}-v{MMdd_HHmmss}.md`
-   - If XMind requested: also generate `{name}-v{MMdd_HHmmss}.xmind`
+   - Create timestamp-based filename: `{name}-v{yyyyMMdd_HHmmss}.md`
+   - If the XMind outline is requested: also generate `{name}-v{yyyyMMdd_HHmmss}-xmind-outline.md` following the outline structures in reference.md
    - Structure according to selected dimension (Review or Execution)
-   
+
 5. **Self-Review**:
    - Run through Writing Checklist
    - Verify 8-dimension quality criteria
@@ -560,10 +408,10 @@ When generating test cases from requirements:
 
 When evaluating test cases:
 
-1. **Read** the test case file and identify all authors
-2. **Analyze** per author across the 8 dimensions using quantitative metrics
+1. **Read** the test case file and identify all authors. If author information is unavailable, evaluate the document as a single unit and state this in the report.
+2. **Analyze** per author across the 8 dimensions using the quantitative metrics in reference.md
 3. **Score** each dimension 0-10 with evidence
-4. **Calculate** composite score
+4. **Calculate** composite score (unweighted average unless the team defines weights). If the total case count per author is below 20, label the composite score as "low-confidence (small sample)" in the report — individual dimension scores and the composite are more volatile at small scale.
 5. **Write** evaluation report with:
    - Score table per author
    - Strengths per author
@@ -593,10 +441,10 @@ When evaluating test cases:
 
 Before submitting test cases, verify:
 
-### Pre-Generation Questions
-- [ ] Confirm output format with user: Markdown only or Markdown + XMind?
-- [ ] Confirm export dimension: Review dimension or Execution dimension?
-- [ ] Apply all 5 requirement analysis methods before designing cases
+### Pre-Generation Checks
+- [ ] Output format determined (default: Markdown; add the XMind-importable outline only when requested)
+- [ ] Export dimension determined (default: Review; Execution for test execution or automation)
+- [ ] Requirement analysis applied proportionally (all 5 methods for complex requirements)
 
 ### Basic Completeness
 - [ ] Naming follows [Module][Platform] Feature - Condition - Validation Point format
@@ -659,7 +507,7 @@ Reviewer: __________  Date: __________
 
 ## Additional Resources
 
-- For detailed scoring rubrics per dimension, see [reference.md](reference.md)
+- For detailed scoring rubrics per dimension (single source of truth), see [reference.md](reference.md) section: Detailed Scoring Rubrics
+- For the full requirement analysis methodology, see [reference.md](reference.md) sections: Requirement Analysis Methodology, Deep Requirement Analysis Examples
+- For XMind-importable outline specifications and version management details, see [reference.md](reference.md) sections: XMind Format Specification, Version Management
 - For example evaluations of real test cases, see [examples.md](examples.md)
-- For XMind format specifications and version management guidelines, see [reference.md](reference.md) sections: XMind Format Specification, Version Management
-- For requirement analysis examples, see [reference.md](reference.md) section: Deep Requirement Analysis Examples

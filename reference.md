@@ -23,7 +23,7 @@ Quantitative metric: percentage of cases following unified format.
 
 ## Dimension 2: Structural Integrity
 
-Quantitative metric: percentage of cases with substantive content in each required field.
+Quantitative metric: percentage of cases with substantive content in each required field. Precondition is optional — when a case legitimately needs no precondition, exclude it from the precondition denominator rather than penalizing it as "not substantive".
 
 | Score | Precondition | Steps | Expected Result | Overall |
 |-------|-------------|-------|-----------------|---------|
@@ -42,16 +42,16 @@ Quantitative metric: percentage of cases with substantive content in each requir
 
 ## Dimension 3: Step Executability
 
-Quantitative metric: average step text length + specificity score.
+Primary metric: specificity — whether each step names exact buttons, menus, fields, and input values. Average step text length is only a reference signal; never award points for length alone, and long but vague steps must not score high.
 
-| Score | Avg Length | Specificity | Example |
+| Score | Specificity (primary) | Typical Length (reference only) | Example |
 |-------|-----------|-------------|---------|
-| 10 | >400 chars | Every step names exact buttons, menus, fields | "Product Name: ABC_01; Category: Electronics; Price: $99.99" |
-| 8-9 | 250-400 chars | Most steps name specific UI elements | "Navigate to Order Management > Order List, view page" |
-| 6-7 | 150-250 chars | Some steps specific, some vague | "Click [Import] button to open Import dialog" |
-| 4-5 | 80-150 chars | Mostly vague, few specific elements | "Operation: submit successfully" |
-| 2-3 | 40-80 chars | Very vague, minimal detail | HTML template with empty content |
-| 0-1 | <40 chars | Empty or meaningless | "[Precondition] none [Steps]" |
+| 10 | Every step names exact buttons, menus, fields, and input values | Often >400 chars | "Product Name: ABC_01; Category: Electronics; Price: $99.99" |
+| 8-9 | Most steps name specific UI elements | 250-400 chars | "Navigate to Order Management > Order List, view page" |
+| 6-7 | Some steps specific, some vague | 150-250 chars | "Click [Import] button to open Import dialog" |
+| 4-5 | Mostly vague, few specific elements | 80-150 chars | "Operation: submit successfully" |
+| 2-3 | Very vague, minimal detail | 40-80 chars | HTML template with empty content |
+| 0-1 | Empty or meaningless | <40 chars | "[Precondition] none [Steps]" |
 
 ### Specificity Indicators
 
@@ -107,20 +107,20 @@ Quantitative metric: count of distinct methods used, weighted by coverage.
 
 ## Dimension 6: Positive/Negative Coverage
 
-Quantitative metric: ratio of positive to negative cases.
+Quantitative metric: ratio of positive to negative cases. **Positive case**: verifies expected behavior with valid input (happy path, normal operation). **Negative case**: verifies rejection or error handling with invalid input, boundary violation, empty/null value, missing required field, or abnormal condition. When a case mixes positive and negative steps (e.g., Level 2 grouping), classify by the primary intent of the case.
 
-| Score | Positive | Negative | Ratio | Assessment |
+| Score | Positive | Negative | Ratio (positive:negative) | Assessment |
 |-------|----------|----------|-------|------------|
-| 10 | Balanced | Strong | 1:1 to 2:1 | Excellent exception coverage |
-| 8-9 | Dominant | Good | 2:1 to 3:1 | Good exception coverage |
-| 6-7 | Dominant | Moderate | 3:1 to 5:1 | Some exception coverage |
-| 4-5 | Very dominant | Weak | 5:1 to 10:1 | Limited exceptions |
-| 2-3 | Almost all | Minimal | 10:1+ | Rare exceptions |
-| 0-1 | 100% | 0% | Infinite | No exception coverage |
+| 10 | Balanced | Strong | 2:1 to 3:1 | Ideal balance with thorough exception coverage |
+| 8-9 | Balanced-leaning | Good | 1:1 to 2:1, or 3:1 to 4:1 | Good exception coverage |
+| 6-7 | Dominant | Moderate | 4:1 to 6:1 | Some exception coverage |
+| 4-5 | Very dominant | Weak | 6:1 to 10:1 | Limited exceptions |
+| 2-3 | Almost all | Minimal | >10:1 | Rare exceptions |
+| 0-1 | 100% | 0% | No negatives | No exception coverage |
 
 ### Ideal Ratio
 
-For most functional testing: **2:1 to 4:1** (positive:negative) is ideal. Too many negatives may indicate over-testing edge cases; too few indicates insufficient exception coverage.
+For most functional testing: **2:1 to 4:1** (positive:negative) is ideal, consistent with the 8-10 score bands above. Too many negatives may indicate over-testing edge cases; too few indicates insufficient exception coverage.
 
 ## Dimension 7: Priority Rationality
 
@@ -268,11 +268,10 @@ Quantitative metric: percentage of cases with specific input values in steps.
 
 ## Automated Analysis Script
 
-Use this Python approach for quantitative analysis:
+Use this Python approach for quantitative analysis. It expects an Excel export with columns `ID`, `Case Name`, `Creator`, `Steps` (header row at index 1); convert Markdown test case documents to this tabular form first.
 
 ```python
 import pandas as pd
-import re
 
 def analyze_test_cases(file_path):
     df = pd.read_excel(file_path, header=1)
@@ -286,19 +285,19 @@ def analyze_test_cases(file_path):
 
         results[creator] = {
             'total': len(subset),
-            'naming_bracket': names.str.contains(r'\[.*?\]').sum(),
-            'precondition': steps.str.contains(r'Precondition|Pre').sum(),
-            'expected': steps.str.contains(r'Expected Result|Expected').sum(),
-            'operations': steps.str.contains(r'Steps|Operation').sum(),
+            'naming_bracket': names.str.contains(r'\[[^\]]+\]\[[^\]]+\]').sum(),
+            'precondition': steps.str.contains(r'\bPrecondition\b').sum(),
+            'expected': steps.str.contains(r'\bExpected Result\b').sum(),
+            'operations': steps.str.contains(r'\b(Steps|Operation)\b').sum(),
             'avg_step_len': steps.str.len().mean(),
             'avg_name_len': names.str.len().mean(),
-            'boundary': names.str.contains(r'Boundary|Max|Min|Limit|Overflow|0|Empty|Null').sum(),
-            'equivalence': names.str.contains(r'Valid|Invalid|Correct|Error|Legal|Illegal').sum(),
-            'scenario': names.str.contains(r'Scenario|Flow|Normal|Exception|Success|Failure').sum(),
-            'error_guess': names.str.contains(r'Error|Failure|Interrupt|Timeout|Duplicate|Concurrent').sum(),
-            'state_transition': names.str.contains(r'State|Change|Switch|Enable|Disable|Activate').sum(),
-            'positive': names.str.contains(r'Normal|Correct|Success|Valid|Display|Query').sum(),
-            'negative': names.str.contains(r'Error|Failure|Invalid|Empty|Null|Overflow|Exceed').sum(),
+            'boundary': names.str.contains(r'\b(Boundary|Max|Min|Limit|Overflow|Empty|Null|Zero)\b').sum(),
+            'equivalence': names.str.contains(r'\b(Valid|Invalid|Correct|Error|Legal|Illegal)\b').sum(),
+            'scenario': names.str.contains(r'\b(Scenario|Flow|Normal|Exception|Success|Failure)\b').sum(),
+            'error_guess': names.str.contains(r'\b(Error|Failure|Interrupt|Timeout|Duplicate|Concurrent)\b').sum(),
+            'state_transition': names.str.contains(r'\b(State|Change|Switch|Enable|Disable|Activate)\b').sum(),
+            'positive': names.str.contains(r'\b(Normal|Correct|Success|Valid|Display|Query)\b').sum(),
+            'negative': names.str.contains(r'\b(Error|Failure|Invalid|Empty|Null|Overflow|Exceed)\b').sum(),
         }
     return results
 ```
@@ -312,7 +311,7 @@ import re
 
 # Level 2 naming format: [Module][Platform] Feature - Condition - Validation Point
 def check_naming_format(name):
-    pattern = r'\[[^\]]+\]\[[^\]]+\][^\[\]\-]+-[^\[\]\-]+-[^\[\]\-]+'
+    pattern = r'\[[^\]]+\]\[[^\]]+\].+ -.+ -.+'
     return bool(re.search(pattern, name))
 
 # Examples:
@@ -486,7 +485,7 @@ Organized by test case execution flow, focusing on step-by-step guidance:
 
 1. **Title Hierarchy**:
    - `# ` Level 1: Product name (document root)
-   - `## ` Level 2: Functional module (use Chinese numerals: I, II, III...)
+   - `## ` Level 2: Functional module (use Roman numerals: I, II, III...)
    - `### ` Level 3: Sub-feature (use numbering: 1.1, 1.2, 2.1...)
    - `#### ` Level 4: Function point or Test case (use numbering: 1.1.1, 1.1.2... or TC-001, TC-002...)
 
@@ -510,19 +509,17 @@ Organized by test case execution flow, focusing on step-by-step guidance:
 5. **Text Processing**:
    - Preserve bold markers `**text**`
    - Support emoji and special characters
-   - Do not use checked checkbox `[x]`,统一 use `[ ]`
+   - Do not use checked checkboxes `[x]`; always use `[ ]`
 
 ### XMind Export Workflow
 
-When user requests XMind format:
+This skill does not produce binary `.xmind` files. When the user requests XMind format:
 
-1. **Generate Markdown file** first with standard structure
-2. **Convert to XMind** using one of these methods:
-   - Use XMind's Markdown import feature
-   - Use Python script with `xmind` library
-   - Use online Markdown-to-XMind converters
-3. **Apply timestamp** to both files: `{name}-v{MMdd_HHmmss}.md` and `{name}-v{MMdd_HHmmss}.xmind`
-4. **Verify structure** matches selected dimension (Review or Execution)
+1. **Generate the main Markdown document** with the standard structure.
+2. **Generate an XMind-importable outline file** following the outline structures above.
+3. **Apply timestamps**: `{name}-v{yyyyMMdd_HHmmss}.md` and `{name}-v{yyyyMMdd_HHmmss}-xmind-outline.md`.
+4. **Verify structure** matches the selected dimension (Review or Execution).
+5. Tell the user to load the outline via XMind's Markdown import feature.
 
 ### Dimension Selection Guide
 
@@ -549,23 +546,24 @@ Every test case generation creates a uniquely versioned file to enable:
 
 **Format**:
 ```
-{requirement-document-name}-v{MMdd_HHmmss}.md
-{requirement-document-name}-v{MMdd_HHmmss}.xmind
+{requirement-document-name}-v{yyyyMMdd_HHmmss}.md
+{requirement-document-name}-v{yyyyMMdd_HHmmss}-xmind-outline.md   (only when the outline is requested)
 ```
 
 **Timestamp Specification**:
-- Format: `MMdd_HHmmss`
-- Components: Month (2 digits) + Day (2 digits) + Underscore + Hour (2 digits) + Minute (2 digits) + Second (2 digits)
+- Format: `yyyyMMdd_HHmmss`
+- Components: Year (4 digits) + Month (2 digits) + Day (2 digits) + Underscore + Hour (2 digits) + Minute (2 digits) + Second (2 digits)
+- The year is included so versions sort correctly across year boundaries.
 - Examples:
-  - `0318_143052` = March 18, 14:30:52
-  - `1205_091230` = December 5, 09:12:30
+  - `20260318_143052` = March 18, 2026, 14:30:52
+  - `20261205_091230` = December 5, 2026, 09:12:30
 
 **Example**:
 - Requirement document: "User Registration Enhancement"
 - Generated at: March 18, 2026, 14:30:52
 - Output files:
-  - `user-registration-enhancement-v0318_143052.md`
-  - `user-registration-enhancement-v0318_143052.xmind` (if XMind requested)
+  - `user-registration-enhancement-v20260318_143052.md`
+  - `user-registration-enhancement-v20260318_143052-xmind-outline.md` (only when the outline is requested)
 
 ### Version Directory Structure
 
@@ -573,14 +571,14 @@ Recommended organization:
 ```
 test-cases/
 ├── user-registration-enhancement/
-│   ├── user-registration-enhancement-v0318_143052.md
-│   ├── user-registration-enhancement-v0318_143052.xmind
-│   ├── user-registration-enhancement-v0319_101530.md
-│   ├── user-registration-enhancement-v0319_101530.xmind
-│   └── user-registration-enhancement-latest.md  (symlink to latest)
+│   ├── user-registration-enhancement-v20260318_143052.md
+│   ├── user-registration-enhancement-v20260318_143052-xmind-outline.md
+│   ├── user-registration-enhancement-v20260319_101530.md
+│   ├── user-registration-enhancement-v20260319_101530-xmind-outline.md
+│   └── user-registration-enhancement-latest.md  (plain copy of the latest version; avoids Windows symlink privileges)
 ├── order-processing-update/
-│   ├── order-processing-update-v0320_153045.md
-│   └── order-processing-update-v0320_153045.xmind
+│   ├── order-processing-update-v20260320_153045.md
+│   └── order-processing-update-v20260320_153045-xmind-outline.md
 ```
 
 ### Version Comparison
@@ -590,9 +588,9 @@ When comparing versions:
 1. **List all versions**:
    ```
    Available versions for "User Registration Enhancement":
-   - v0318_143052 (March 18, 14:30:52) - Initial generation
-   - v0319_101530 (March 19, 10:15:30) - After requirement change
-   - v0320_090000 (March 20, 09:00:00) - Added edge cases
+   - v20260318_143052 (March 18, 2026, 14:30:52) - Initial generation
+   - v20260319_101530 (March 19, 2026, 10:15:30) - After requirement change
+   - v20260320_090000 (March 20, 2026, 09:00:00) - Added edge cases
    ```
 
 2. **Compare metrics**:
@@ -602,10 +600,10 @@ When comparing versions:
    - Positive/Negative ratio
    - Test design method distribution
 
-3. **Identify changes**:
-   - Added test cases (new functionality)
-   - Modified test cases (requirement changes)
-   - Removed test cases (deprecated features)
+3. **Identify changes** (match cases by Case ID across versions; a changed Case Name with the same ID counts as modified, not added/removed):
+   - Added test cases (new Case ID not present in the old version)
+   - Modified test cases (same Case ID, changed content)
+   - Removed test cases (Case ID present in old version, absent in new)
 
 ### Version Management Best Practices
 
@@ -622,12 +620,12 @@ Python script example for version management:
 ```python
 import os
 from datetime import datetime
-import json
 
-def generate_versioned_filename(base_name, output_dir, format='md'):
-    """Generate timestamp-based versioned filename"""
-    timestamp = datetime.now().strftime('%m%d_%H%M%S')
-    filename = f"{base_name}-v{timestamp}.{format}"
+def generate_versioned_filename(base_name, output_dir, fmt='md', outline=False):
+    """Generate a timestamp-based versioned filename (yyyyMMdd_HHmmss keeps cross-year sort order)."""
+    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+    suffix = '-xmind-outline' if outline else ''
+    filename = f"{base_name}-v{timestamp}{suffix}.{fmt}"
     filepath = os.path.join(output_dir, filename)
     return filepath
 
@@ -636,26 +634,24 @@ def list_versions(requirement_name, output_dir):
     versions = []
     for file in os.listdir(output_dir):
         if file.startswith(requirement_name) and '-v' in file:
-            # Extract timestamp
+            # Extract timestamp; strip the outline suffix so the timestamp stays clean
             parts = file.split('-v')
             if len(parts) == 2:
-                timestamp = parts[1].split('.')[0]
+                stem, ext = parts[1].rsplit('.', 1)
+                is_outline = stem.endswith('-xmind-outline')
+                timestamp = stem[:-len('-xmind-outline')] if is_outline else stem
                 versions.append({
                     'filename': file,
                     'timestamp': timestamp,
-                    'format': parts[1].split('.')[1]
+                    'format': ext,
+                    'outline': is_outline,
                 })
     # Sort by timestamp
     versions.sort(key=lambda x: x['timestamp'])
     return versions
-
-def compare_versions(version1, version2):
-    """Compare two versions and show differences"""
-    # Parse both markdown files
-    # Compare: test case count, coverage, priority distribution
-    # Return diff report
-    pass
 ```
+
+Perform the comparison itself following the "Version Comparison" procedure above: list versions, compare metrics, then identify added/modified/removed test cases.
 
 ### Version Control Integration
 
@@ -663,19 +659,98 @@ For teams using Git:
 
 1. **Commit each version**:
    ```bash
-   git add test-cases/user-registration-enhancement-v0318_143052.md
-   git commit -m "feat: Generate test cases for user registration enhancement v0318_143052"
+   git add test-cases/user-registration-enhancement/user-registration-enhancement-v20260318_143052.md
+   git commit -m "feat: Generate test cases for user registration enhancement v20260318_143052"
    ```
 
-2. **Tag important versions**:
+2. **Tag important versions** (a tag points at a commit, not a file):
    ```bash
-   git tag test-cases-v1.0 user-registration-enhancement-v0318_143052.md
+   git tag test-cases-v1.0 <commit-sha-of-the-version>
    ```
 
 3. **Track changes in Git history**:
    ```bash
    git log --oneline -- test-cases/user-registration-enhancement-*.md
    ```
+
+## Requirement Analysis Methodology
+
+The five methods below extract all test details from a requirement document. Apply them proportionally: all five for complex or large requirements; for small features, at minimum Sentence-by-Sentence Analysis plus boundary consideration.
+
+### 1. Sentence-by-Sentence Analysis Method
+Analyze each sentence in the requirement document to identify:
+- **Condition words**: if, when, unless, only if, etc.
+- **Action words**: click, input, select, submit, delete, etc.
+- **State words**: display, hide, enable, disable, active, inactive, etc.
+- **Data words**: create, read, update, delete, calculate, validate, etc.
+
+**Output**: Each identified element becomes a verification item.
+
+**Example**:
+- Requirement: "When user clicks Submit button, if all required fields are filled, display success message and redirect to order list."
+- Extracted verifications:
+  - Condition: all required fields filled → test with valid/invalid combinations
+  - Action: click Submit button → verify button is clickable and responsive
+  - State: display success message → verify exact message text
+  - Data: redirect to order list → verify correct page navigation
+
+### 2. Business Process Analysis Method
+Identify the complete business flow from start to end:
+- **Process nodes**: Each step in the workflow
+- **Decision branches**: All if-else or switch conditions
+- **Exception exits**: Error handling, timeout, cancel, rollback
+- **Parallel flows**: Concurrent processes or independent branches
+
+**Output**: Each node and branch becomes a test scenario.
+
+**Example** (Order Flow):
+- Node 1: Create order → test with valid/invalid products
+- Node 2: Payment → test successful payment, payment failure, timeout
+- Node 3: Ship → test shipping with/without inventory
+- Branch: Payment failure → test retry, cancel, refund flows
+
+### 3. Data Flow Analysis Method
+Trace data through its complete lifecycle:
+- **Data acquisition**: Where does data come from? (user input, API, database, third-party)
+- **Data processing**: How is data transformed? (calculation, validation, formatting)
+- **Data storage**: Where is data saved? (database, cache, file, session)
+- **Data display**: How is data presented? (UI, report, export, notification)
+
+**Output**: Each data transformation point becomes a verification item.
+
+**Example** (User Registration):
+- Acquisition: user enters username, email, password
+- Processing: validate format, encrypt password, check uniqueness
+- Storage: insert into users table, send to CRM system
+- Display: show success message, send confirmation email
+
+### 4. State Transition Analysis Method
+Model the system as a finite state machine:
+- **Identify all states**: Draft, Pending, Approved, Rejected, Completed, Cancelled, etc.
+- **Identify transition conditions**: What triggers state changes?
+- **Identify valid transitions**: Allowed state changes
+- **Identify invalid transitions**: Disallowed state changes (should show error)
+- **Identify self-transitions**: Staying in the same state after action
+
+**Output**: Each valid and invalid transition becomes a test case.
+
+**Example** (Order Status):
+- Valid: Draft → Pending (submit), Pending → Approved (approve), Approved → Shipped (ship)
+- Invalid: Draft → Shipped (skip states), Shipped → Pending (reverse), Rejected → Approved (without revision)
+
+### 5. User Scenario Analysis Method
+Analyze from different user perspectives:
+- **Different roles**: Admin, Manager, Regular User, Guest, etc.
+- **Normal scenarios**: Happy path, typical usage
+- **Exception scenarios**: Error handling, edge cases, abnormal conditions
+- **Extreme scenarios**: High concurrency, large data volume, network failure, system timeout
+
+**Output**: Each role-scenario combination becomes a test case.
+
+**Example** (File Upload):
+- Admin + Normal: upload valid file within size limit
+- User + Exception: upload oversized file, wrong format
+- Guest + Extreme: upload during network timeout, concurrent uploads
 
 ## Deep Requirement Analysis Examples
 

@@ -125,6 +125,8 @@
 | Expected Result | (empty) |
 | Postcondition | None |
 
+> Note: these samples use the legacy priority label `High`, which maps to `P0` per the alias rule in SKILL.md.
+
 ### Dimension Scores
 
 | Dimension | Score | Reason |
@@ -134,7 +136,7 @@
 | Executability | 5.0 | Average 169 chars but heavily skewed; filled cases are moderate |
 | Verifiability | 4.5 | ~37% expected results empty; filled ones are moderate |
 | Method Diversity | 5.5 | Equivalence class coverage is good but others weak |
-| Coverage | 5.0 | Positive/negative ratio ~3.7:1, negative coverage insufficient |
+| Coverage | 5.0 | Positive/negative ratio ~7.5:1, negative coverage insufficient |
 | Priority | 3.0 | 99.5% are High; 1 Medium; no differentiation |
 | Data Specificity | 4.0 | Only ~5% include specific test data |
 | **Composite** | **4.5** | — |
@@ -171,6 +173,8 @@
 | Test Steps | (empty) |
 | Expected Result | (empty) |
 | Postcondition | None |
+
+> Note: this sample uses the legacy priority label `High`, which maps to `P0` per the alias rule in SKILL.md.
 
 ### Dimension Scores
 
@@ -231,7 +235,7 @@
 | Coverage | 9.0 | Covers all order statuses in the cancellation flow |
 | Priority | 9.0 | P0 is correct for core business flow |
 | Data Specificity | 8.0 | Describes order states but could include exact order IDs |
-| **Composite** | **8.7** | — |
+| **Composite** | **8.8** | — |
 
 ### Strengths
 - Level 2 granularity for business flow: groups related order status checks
@@ -442,14 +446,14 @@ When asked to evaluate test cases, produce a report with this structure:
 
 ---
 
-## Example 9: XMind Output - Review Dimension
+## Example 9: XMind-Importable Outline - Review Dimension
 
 ### Scenario
 User requests: "Generate test cases for User Registration feature in both Markdown and XMind formats, using Review dimension for stakeholder review."
 
 ### Generated Files
-- `user-registration-v0318_143052.md`
-- `user-registration-v0318_143052.xmind`
+- `user-registration-v20260318_143052.md`
+- `user-registration-v20260318_143052-xmind-outline.md` (load via XMind's Markdown import)
 
 ### XMind Content Structure (Review Dimension)
 
@@ -618,14 +622,14 @@ User Registration Enhancement - Test Cases (Central Topic)
 
 ---
 
-## Example 10: XMind Output - Execution Dimension
+## Example 10: XMind-Importable Outline - Execution Dimension
 
 ### Scenario
 User requests: "Generate test cases for Order Search feature in both Markdown and XMind formats, using Execution dimension for test execution."
 
 ### Generated Files
-- `order-search-v0318_150300.md`
-- `order-search-v0318_150300.xmind`
+- `order-search-v20260318_150300.md`
+- `order-search-v20260318_150300-xmind-outline.md` (load via XMind's Markdown import)
 
 ### XMind Content Structure (Execution Dimension)
 
@@ -885,17 +889,17 @@ User generates test cases for the same requirement three times over a week due t
 
 ```
 Test Case Versions for "User Registration Enhancement":
-├── user-registration-enhancement-v0318_143052.md (March 18, 14:30:52)
+├── user-registration-enhancement-v20260318_143052.md (March 18, 14:30:52)
 │   └── Initial generation based on v1.0 requirements
 │   └── Test cases: 45
 │   └── Modules: User Registration Module, Error Handling Module
 │
-├── user-registration-enhancement-v0319_101530.md (March 19, 10:15:30)
+├── user-registration-enhancement-v20260319_101530.md (March 19, 10:15:30)
 │   └── Updated after requirement change: added phone number field
 │   └── Test cases: 58 (+13 new)
 │   └── Modules: User Registration Module, Error Handling Module, Phone Verification Module
 │
-└── user-registration-enhancement-v0320_090000.md (March 20, 09:00:00)
+└── user-registration-enhancement-v20260320_090000.md (March 20, 09:00:00)
     └── Updated after requirement change: removed email verification, added social login
     └── Test cases: 72 (+14 new, -5 removed)
     └── Modules: User Registration Module, Error Handling Module, Phone Verification Module, Social Login Module
@@ -903,9 +907,9 @@ Test Case Versions for "User Registration Enhancement":
 
 ### Version Comparison Report
 
-**Comparing v0318_143052 vs v0320_090000**:
+**Comparing v20260318_143052 vs v20260320_090000**:
 
-| Metric | v0318_143052 | v0320_090000 | Change |
+| Metric | v20260318_143052 | v20260320_090000 | Change |
 |--------|--------------|--------------|--------|
 | Total Test Cases | 45 | 72 | +27 |
 | Modules | 2 | 4 | +2 |
@@ -932,7 +936,7 @@ Test Case Versions for "User Registration Enhancement":
 
 1. **Historical Traceability**: Can see how test cases evolved with requirements
 2. **Impact Analysis**: Clear view of what changed between versions
-3. **Rollback Capability**: Can revert to v0318_143052 if needed
+3. **Rollback Capability**: Can revert to v20260318_143052 if needed
 4. **Audit Trail**: Complete history for compliance and review
 5. **Progress Tracking**: Shows testing coverage improvement over time
 
@@ -944,18 +948,18 @@ When user asks: "Show me the previous version of user registration test cases"
 ```
 Available versions for "User Registration Enhancement":
 
-1. v0320_090000 (March 20, 09:00:00) - Latest
-   - File: user-registration-enhancement-v0320_090000.md
+1. v20260320_090000 (March 20, 09:00:00) - Latest
+   - File: user-registration-enhancement-v20260320_090000.md
    - Test cases: 72
    - Changes: Added social login module
 
-2. v0319_101530 (March 19, 10:15:30)
-   - File: user-registration-enhancement-v0319_101530.md
+2. v20260319_101530 (March 19, 10:15:30)
+   - File: user-registration-enhancement-v20260319_101530.md
    - Test cases: 58
    - Changes: Added phone number field
 
-3. v0318_143052 (March 18, 14:30:52)
-   - File: user-registration-enhancement-v0318_143052.md
+3. v20260318_143052 (March 18, 14:30:52)
+   - File: user-registration-enhancement-v20260318_143052.md
    - Test cases: 45
    - Changes: Initial version
 
